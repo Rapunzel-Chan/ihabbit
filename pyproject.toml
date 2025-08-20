@@ -1,0 +1,16 @@
+[tool.poetry]
+name = "i-habbits"
+version = "0.1.0"
+description = ""
+authors = ["Rapunzel <osina_kv@mail.ru>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.12"
+requests = "^2.32.5"
+django = "^5.2.5"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
