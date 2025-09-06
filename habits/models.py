@@ -16,4 +16,3 @@ class Habit(models.Model):
     reward = models.TextField(null=True, blank=True)  # вознаграждение ?
     execution_time_seconds = models.PositiveSmallIntegerField(default=120)  # время выполнения
     is_public = models.BooleanField(default=False)  # признак публичной привычки
-
