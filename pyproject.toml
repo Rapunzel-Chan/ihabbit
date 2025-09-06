@@ -9,6 +9,12 @@ readme = "README.md"
 python = "^3.12"
 requests = "^2.32.5"
 django = "^5.2.5"
+python-dotenv = "^1.1.1"
+django-cors-headers = "^4.7.0"
+djangorestframework = "^3.16.1"
+celery = "^5.5.3"
+redis = "^6.4.0"
+psycopg2-binary = "^2.9.10"
 
 
 [build-system]
