@@ -59,5 +59,3 @@ class Habit(models.Model):
     def __str__(self):
         return f"{self.owner.username}: {self.action} @ {self.time.strftime('%H:%M')}"
 
-    def __str__(self):
-        return f"{self.owner.username}: {self.action} @ {self.time}"

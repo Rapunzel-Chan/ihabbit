@@ -41,7 +41,7 @@ class HabitDetail(RetrieveUpdateDestroyAPIView):
         return Habit.objects.filter(owner=self.request.user)
 
 
-#
+
 class GenerateTelegramLinkAPIView(APIView):
     """API: генерирует ссылку вида https://t.me/<BOT_USERNAME>?start=<token>"""
     permission_classes = [IsAuthenticated]
@@ -55,3 +55,19 @@ class GenerateTelegramLinkAPIView(APIView):
         bot_username = settings.BOT_USERNAME
         link = f"https://t.me/{bot_username}?start={token}"
         return Response({"link": link})
+
+
+from rest_framework.views import APIView
+
+class MarkHabitDoneAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        try:
+            habit = Habit.objects.get(pk=pk, owner=request.user)
+        except Habit.DoesNotExist:
+            return Response({"error": "Not found"}, status=404)
+
+        habit.last_performed = timezone.now()
+        habit.save(update_fields=["last_performed"])
+        return Response({"status": "done", "last_performed": habit.last_performed})
