@@ -1,9 +1,15 @@
+import secrets
+
 from django.shortcuts import render
 
 # Create your views here.
-from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView
-from rest_framework.permissions import IsAuthenticated
-from .models import Habit
+from rest_framework.generics import ListCreateAPIView, RetrieveUpdateDestroyAPIView, ListAPIView
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from config import settings
+from .models import Habit, TelegramProfile
 from .serializers import HabitSerializer
 
 
@@ -12,22 +18,40 @@ class HabitList(ListCreateAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Habit.objects.filter(user=self.request.user)
+        return Habit.objects.filter(owner=self.request.user)
 
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+    # def perform_create(self, serializer):
+    #     serializer.save(owner=self.request.user)
 
 
-class PublicHabitList(ListCreateAPIView):
-    queryset = Habit.objects.filter(public=True)
+class PublicHabitList(ListAPIView):
     serializer_class = HabitSerializer
+    permission_classes = [AllowAny]
     pagination_class = None
+
+    def get_queryset(self):
+        return Habit.objects.filter(is_public=True)
 
 
 class HabitDetail(RetrieveUpdateDestroyAPIView):
-    queryset = Habit.objects.all()
     serializer_class = HabitSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Habit.objects.filter(user=self.request.user)
+        return Habit.objects.filter(owner=self.request.user)
+
+
+#
+class GenerateTelegramLinkAPIView(APIView):
+    """API: генерирует ссылку вида https://t.me/<BOT_USERNAME>?start=<token>"""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        token = secrets.token_urlsafe(24)
+        profile, created = TelegramProfile.objects.get_or_create(user=request.user)
+        profile.linking_token = token
+        profile.chat_id = None
+        profile.save(update_fields=['linking_token', 'chat_id'])
+        bot_username = settings.BOT_USERNAME
+        link = f"https://t.me/{bot_username}?start={token}"
+        return Response({"link": link})
