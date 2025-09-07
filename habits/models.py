@@ -1,14 +1,14 @@
 import random
 
-from django.conf import settings
+
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
-from django.contrib.auth.models import User
+from django.conf import settings
 # Create your models here.
 
 
 class TelegramProfile(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="telegram_profile")
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="telegram_profile")
     chat_id = models.CharField(max_length=100, unique=True, null=True, blank=True)
     linking_token = models.CharField(max_length=64, unique=True, null=True, blank=True)  # для привязки /start=<token>
     created_at = models.DateTimeField(auto_now_add=True)
@@ -17,7 +17,7 @@ class TelegramProfile(models.Model):
         return f"TG:{self.user.username} chat:{self.chat_id}"
 
 class Habit(models.Model):
-    owner = models.ForeignKey(User, related_name='habits', on_delete=models.CASCADE)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='habits', on_delete=models.CASCADE)
     place = models.CharField(max_length=255)
     time = models.TimeField()
     action = models.CharField(max_length=255)  # текстовое описание действия
