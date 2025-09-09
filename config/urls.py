@@ -24,6 +24,8 @@ from config import settings
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("", include("habits.urls", namespace="habits")),
+    path("auth/", include("djoser.urls")),
+    path("auth/", include("djoser.urls.authtoken")),
     # path("users/", include("users.urls", namespace="users")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 

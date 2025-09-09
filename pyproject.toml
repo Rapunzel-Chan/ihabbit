@@ -18,6 +18,8 @@ psycopg2-binary = "^2.9.10"
 django-celery-beat = "^2.8.1"
 python-telegram-bot = "^22.3"
 drf-spectacular = "^0.28.0"
+djoser = "^2.3.3"
+coverage = "^7.10.6"
 
 
 [build-system]

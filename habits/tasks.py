@@ -17,7 +17,6 @@ def _make_message_for(habit: Habit) -> str:
 
 
 def _send_single_reminder_impl(habit_id: int) -> bool:
-    """Синхронная реализация для использования в тестах и внутри задачи."""
     try:
         habit = Habit.objects.select_related(
             'owner', 'owner__telegram_profile', 'linked_habit'
@@ -27,13 +26,15 @@ def _send_single_reminder_impl(habit_id: int) -> bool:
 
     tp = getattr(habit.owner, 'telegram_profile', None)
     if not tp or not tp.chat_id:
-        return False  # нет куда отправлять
-
-    now = timezone.now()
-
-    # проверка: если уже отправлено сегодня — пропускаем
-    if habit.last_reminder_sent and habit.last_reminder_sent.date() == now.date():
         return False
+
+    now = timezone.localtime()
+
+    # учитываем периодичность
+    if habit.last_reminder_sent:
+        delta_days = (now.date() - habit.last_reminder_sent.date()).days
+        if delta_days < habit.periodicity_days:
+            return False
 
     text = _make_message_for(habit)
     resp = send_telegram_message(tp.chat_id, text, raise_errors=True)
