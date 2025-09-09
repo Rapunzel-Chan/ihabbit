@@ -1,9 +1,11 @@
 # habits/utils.py
-import requests
-from django.conf import settings
 import logging
 
+import requests
+from django.conf import settings
+
 logger = logging.getLogger(__name__)
+
 
 def send_telegram_message(chat_id, text, raise_errors=False):
     """Унифицированная отправка сообщений в Telegram API"""
