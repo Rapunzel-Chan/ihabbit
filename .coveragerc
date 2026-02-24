@@ -1,0 +1,6 @@
+[run]
+source = habits
+omit =
+    */tests.py
+    */tests/*
+    */migrations/*
